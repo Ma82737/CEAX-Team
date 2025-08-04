@@ -1,0 +1,185 @@
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/shlexware/Rayfield/main/source'))()
+
+local MainWindow = Rayfield:CreateWindow({
+    Name = "CEAX Hub V.1",
+    LoadingTitle = "Yükleniyor...",
+    LoadingSubtitle = "by Falxe",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "CEAXHub", -- Configler bu klasöre kaydedilecek
+        FileName = "CEAX Hub V.1"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "noinvitelink",
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+local MainTab = MainWindow:CreateTab("Main", 4483362458)
+
+-- 📣 Merhaba Butonu
+MainTab:CreateButton({
+    Name = "Print 'hello'",
+    Callback = function()
+        print("hello")
+    end,
+})
+
+-- 🦘 Infinite Jump
+MainTab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Flag = "InfiniteJump",
+    Callback = function(state)
+        _G.InfiniteJump = state
+        local UIS = game:GetService("UserInputService")
+        if not _G.InfiniteJumpConnection then
+            _G.InfiniteJumpConnection = UIS.JumpRequest:Connect(function()
+                if _G.InfiniteJump then
+                    local char = game.Players.LocalPlayer.Character
+                    if char then
+                        local hum = char:FindFirstChildWhichIsA("Humanoid")
+                        if hum then hum:ChangeState("Jumping") end
+                    end
+                end
+            end)
+        end
+    end,
+})
+
+-- 🚶 WalkSpeed
+MainTab:CreateSlider({
+    Name = "WalkSpeed",
+    Range = {16, 250},
+    Increment = 5,
+    Suffix = "Speed",
+    CurrentValue = 16,
+    Flag = "WalkSpeedSlider",
+    Callback = function(value)
+        local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid")
+        if hum then hum.WalkSpeed = value end
+    end,
+})
+
+-- 🦘 JumpPower
+MainTab:CreateSlider({
+    Name = "JumpPower",
+    Range = {50, 500},
+    Increment = 10,
+    Suffix = "Jump",
+    CurrentValue = 50,
+    Flag = "JumpPowerSlider",
+    Callback = function(value)
+        local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid")
+        if hum then hum.JumpPower = value end
+    end,
+})
+
+-- 🕊️ Fly
+local flyForce
+MainTab:CreateToggle({
+    Name = "Fly (Yukarı kaldırır)",
+    CurrentValue = false,
+    Flag = "FlyToggle",
+    Callback = function(enabled)
+        local hrp = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            if enabled then
+                flyForce = Instance.new("BodyVelocity", hrp)
+                flyForce.Name = "MobileFly"
+                flyForce.Velocity = Vector3.new(0, 50, 0)
+                flyForce.MaxForce = Vector3.new(0, math.huge, 0)
+            else
+                if flyForce then flyForce:Destroy() flyForce = nil end
+            end
+        end
+    end
+})
+
+-- 💀 Kill Aura
+local killAuraConnection
+MainTab:CreateToggle({
+    Name = "Kill Aura (5 stud)",
+    CurrentValue = false,
+    Flag = "KillAuraToggle",
+    Callback = function(state)
+        if state then
+            killAuraConnection = game:GetService("RunService").Stepped:Connect(function()
+                for _, plr in pairs(game.Players:GetPlayers()) do
+                    if plr ~= game.Players.LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                        local dist = (plr.Character.HumanoidRootPart.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                        if dist < 5 then
+                            local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                            if hum then hum:TakeDamage(10) end
+                        end
+                    end
+                end
+            end)
+        else
+            if killAuraConnection then killAuraConnection:Disconnect() killAuraConnection = nil end
+        end
+    end
+})
+
+-- ✨ Teleport
+MainTab:CreateButton({
+    Name = "Teleport Forward (5 studs)",
+    Callback = function()
+        local char = game.Players.LocalPlayer.Character
+        if char then
+            local hrp = char:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                hrp.CFrame = hrp.CFrame + hrp.CFrame.LookVector * 5
+            end
+        end
+    end,
+})
+
+-- 👁️ ESP (Name ESP)
+MainTab:CreateButton({
+    Name = "Enable ESP (Player Names)",
+    Callback = function()
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= game.Players.LocalPlayer and plr.Character and not plr.Character:FindFirstChild("NameESP") then
+                local gui = Instance.new("BillboardGui", plr.Character)
+                gui.Name = "NameESP"
+                gui.Adornee = plr.Character:WaitForChild("Head")
+                gui.Size = UDim2.new(0, 100, 0, 40)
+                gui.AlwaysOnTop = true
+
+                local label = Instance.new("TextLabel", gui)
+                label.Size = UDim2.new(1, 0, 1, 0)
+                label.Text = plr.Name
+                label.BackgroundTransparency = 1
+                label.TextColor3 = Color3.new(1, 0, 0)
+                label.TextScaled = true
+            end
+        end
+    end
+})
+
+-- 💬 Arrevial Chat
+MainTab:CreateButton({
+    Name = "Load Arrevial Chat",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Ma82737/Arrevial-Chat/main/Arrevial%20Chat.lua"))()
+    end
+})
+
+-- 🧠 Ravex Hub
+MainTab:CreateButton({
+    Name = "Load Ravex Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Ma82737/Ravex-Hub/main/Ravex%20Hub.lua"))()
+    end
+})
+
+-- 🧰 Infinite Yield
+MainTab:CreateButton({
+    Name = "Load Infinite Yield Admin",
+    Callback = function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/DarkNetworks/Infinite-Yield/main/latest.lua'))()
+    end
+})
